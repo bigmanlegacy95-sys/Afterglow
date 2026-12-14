@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Afterglow Admin | Manage Products</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FAF8F5;--ink:#1E1E1E;--gold:#C5A059;--blush:#D4A59A;--line:#E9E2D8;--muted:#6b645c;--r:12px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;padding:24px 16px 60px}
+h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600}
+h1{font-size:2.3rem}h2{font-size:1.6rem;margin-bottom:12px}
+.wrap{max-width:1100px;margin:auto}
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}
+.note{background:#f3ece4;border-radius:var(--r);padding:12px 16px;margin:12px 0 24px;font-size:.9rem}
+.cols{display:grid;gap:24px}
+@media(min-width:900px){.cols{grid-template-columns:1fr 1.1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px}
+label{display:block;font-weight:600;font-size:.85rem;margin:12px 0 4px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:#fff}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:8px;align-items:center;font-weight:500;margin-top:14px}.check input{width:auto}
+.btn{border:0;border-radius:var(--r);padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--ink);color:#fff}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn.sm{padding:6px 12px;font-size:.82rem}
+.btn.danger{background:#a4473b}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.previews img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#efe7de;flex:none}
+.item div.t{flex:1;min-width:0}.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{color:var(--muted)}
+small.hint{color:var(--muted);font-weight:400}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Afterglow admin</h1>
+    <div class="actions" style="margin:0">
+      <button class="btn gold" id="dlJs">1. Download products.js</button>
+      <button class="btn" id="dlPh">2. Download photos</button>
+    </div>
+  </div>
+  <p class="note"><strong>How it works:</strong> add or edit products below, then tap the two download buttons. Put the photos in an <code>images</code> folder next to <code>index.html</code> and replace the old <code>products.js</code> with the new one. Your changes appear on the live store once those files are uploaded. Until then your work is saved in this browser.</p>
+
+  <div class="cols">
+    <div class="panel">
+      <h2 id="ft">Add a product</h2>
+      <form id="f">
+        <label for="title">Product name</label>
+        <input id="title" required placeholder="e.g. Aurora Silk Wand">
+        <div class="row">
+          <div><label for="category">Category</label>
+            <select id="category"><option>Vibrators</option><option>Couples</option><option>Lubricants &amp; Care</option></select></div>
+          <div><label for="price">Price (KES)</label><input id="price" type="number" min="0" step="50" required placeholder="4500"></div>
+        </div>
+        <label for="blurb">Short benefit line <small class="hint">(shown on the card)</small></label>
+        <input id="blurb" maxlength="90" required placeholder="Whisper-quiet comfort for slow evenings">
+        <label for="desc">Full description</label>
+        <textarea id="desc" required></textarea>
+        <label for="feat">Features <small class="hint">(separate with commas)</small></label>
+        <input id="feat" placeholder="Waterproof, USB-Rechargeable, Whisper-Quiet">
+        <label for="photos">Photos <small class="hint">(first photo is the main image)</small></label>
+        <input id="photos" type="file" accept="image/*" multiple>
+        <div class="previews" id="prev"></div>
+        <label for="url">Or paste a photo link <small class="hint">(only if the photo is already online)</small></label>
+        <input id="url" type="url" placeholder="https://...">
+        <div class="row">
+          <div><label for="rating">Rating (1 to 5)</label><input id="rating" type="number" min="1" max="5" step="0.1" value="5"></div>
+          <div><label for="reviews">Review count</label><input id="reviews" type="number" min="0" value="0"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="best"> Show under Bestsellers</label>
+        <div class="actions">
+          <button class="btn gold" type="submit" id="save">Save product</button>
+          <button class="btn line" type="button" id="cancel" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Your products (<span id="count">0</span>)</h2>
+      <div id="list"></div>
+      <div class="actions"><button class="btn line sm" id="reset">Discard my changes</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="products.js"></script>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var K1="afterglow_admin_items",K2="afterglow_admin_photos";
+  var items,photos={},editing=null,pending=[];
+  try{items=JSON.parse(localStorage.getItem(K1));photos=JSON.parse(localStorage.getItem(K2))||{}}catch(e){}
+  if(!Array.isArray(items))items=JSON.parse(JSON.stringify(PRODUCTS));
+  function persist(){
+    try{localStorage.setItem(K1,JSON.stringify(items));localStorage.setItem(K2,JSON.stringify(photos))}
+    catch(e){alert("Browser storage is full, so photos may not survive a refresh. Download your files now.")}
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]})}
+  function thumb(p){var ph=photos[p.id];return ph&&ph.length&&p.image.indexOf("images/")===0?ph[0].data:p.image}
+  function slug(t){
+    var b=t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"product",id=b,n=2;
+    while(items.some(function(x){return x.id===id}))id=b+"-"+n++;
+    return id;
+  }
+  function shrink(file){
+    return new Promise(function(res){
+      var r=new FileReader();
+      r.onload=function(){var im=new Image();im.onload=function(){
+        var s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement("canvas");
+        c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+        c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+        res(c.toDataURL("image/jpeg",.82));
+      };im.src=r.result};
+      r.readAsDataURL(file);
+    });
+  }
+  function render(){
+    $("#count").textContent=items.length;
+    $("#list").innerHTML=items.length?items.map(function(p){
+      return '<div class="item"><img src="'+esc(thumb(p))+'" alt=""><div class="t"><b>'+esc(p.title)+'</b><small>'+esc(p.category)+' &middot; KES '+Number(p.price).toLocaleString("en-KE")+'</small></div>'+
+        '<button class="btn line sm" data-edit="'+esc(p.id)+'">Edit</button><button class="btn danger sm" data-del="'+esc(p.id)+'">Delete</button></div>';
+    }).join(""):'<p class="hint">No products yet. Add your first one on the left.</p>';
+  }
+  function resetForm(){
+    $("#f").reset();editing=null;pending=[];$("#prev").innerHTML="";
+    $("#ft").textContent="Add a product";$("#save").textContent="Save product";$("#cancel").hidden=true;
+  }
+  $("#photos").addEventListener("change",function(e){
+    var files=Array.prototype.slice.call(e.target.files);
+    Promise.all(files.map(shrink)).then(function(d){
+      pending=d;$("#prev").innerHTML=d.map(function(u){return '<img src="'+u+'" alt="">'}).join("");
+    });
+  });
+  $("#f").addEventListener("submit",function(e){
+    e.preventDefault();
+    var title=$("#title").value.trim(),old=editing&&items.find(function(x){return x.id===editing});
+    var id=editing||slug(title);
+    var p={id:id,title:title,category:$("#category").value,price:Number($("#price").value),
+      bestseller:$("#best").checked,rating:Number($("#rating").value)||5,reviews:Number($("#reviews").value)||0,
+      image:"",gallery:[],blurb:$("#blurb").value.trim(),description:$("#desc").value.trim(),
+      features:$("#feat").value.split(",").map(function(s){return s.trim()}).filter(Boolean)};
+    if(pending.length){
+      photos[id]=pending.map(function(d,i){return{name:id+"-"+(i+1)+".jpg",data:d}});
+      p.image="images/"+photos[id][0].name;
+      p.gallery=photos[id].slice(1).map(function(x){return"images/"+x.name});
+    }else if($("#url").value.trim()){
+      p.image=$("#url").value.trim();p.gallery=old?old.gallery:[];delete photos[id];
+    }else if(old){p.image=old.image;p.gallery=old.gallery}
+    else{alert("Add at least one photo, or paste a photo link.");return}
+    if(old)items[items.indexOf(old)]=p;else items.push(p);
+    persist();render();resetForm();window.scrollTo({top:0,behavior:"smooth"});
+  });
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("[data-edit],[data-del]");if(!b)return;
+    if(b.dataset.edit){
+      var p=items.find(function(x){return x.id===b.dataset.edit});editing=p.id;pending=[];
+      $("#title").value=p.title;$("#category").value=p.category;$("#price").value=p.price;
+      $("#blurb").value=p.blurb;$("#desc").value=p.description;$("#feat").value=p.features.join(", ");
+      $("#rating").value=p.rating;$("#reviews").value=p.reviews;$("#best").checked=!!p.bestseller;
+      $("#url").value=/^https?:/.test(p.image)?p.image:"";
+      $("#prev").innerHTML='<img src="'+esc(thumb(p))+'" alt="">';
+      $("#ft").textContent="Edit product";$("#save").textContent="Update product";$("#cancel").hidden=false;
+      window.scrollTo({top:0,behavior:"smooth"});
+    }else if(confirm("Delete this product?")){
+      items=items.filter(function(x){return x.id!==b.dataset.del});delete photos[b.dataset.del];
+      persist();render();if(editing===b.dataset.del)resetForm();
+    }
+  });
+  $("#cancel").addEventListener("click",resetForm);
+  $("#reset").addEventListener("click",function(){
+    if(confirm("Discard all changes made here and go back to the products.js on disk?")){
+      try{localStorage.removeItem(K1);localStorage.removeItem(K2)}catch(e){}
+      location.reload();
+    }
+  });
+  function download(name,blob){
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  }
+  $("#dlJs").addEventListener("click",function(){
+    var head="/* AFTERGLOW INTIMATES - PRODUCT DATA (generated by admin.html)\n   Photos listed as images/... must sit in an images folder next to index.html.\n   You can still edit this file by hand. Categories must be exactly:\n   Vibrators, Couples, Lubricants & Care. Set bestseller: true to list under Bestsellers. */\n\n";
+    var js=head+"const STORE_CONFIG = "+JSON.stringify(STORE_CONFIG,null,2)+";\n\nconst PRODUCTS = "+JSON.stringify(items,null,2)+";\n";
+    download("products.js",new Blob([js],{type:"text/javascript"}));
+  });
+  $("#dlPh").addEventListener("click",function(){
+    var all=[];Object.keys(photos).forEach(function(id){if(items.some(function(x){return x.id===id}))(photos[id]||[]).forEach(function(p){all.push(p)})});
+    if(!all.length){alert("No new photos to download. Photos you pasted as links are already online.");return}
+    all.forEach(function(p,i){setTimeout(function(){
+      fetch(p.data).then(function(r){return r.blob()}).then(function(b){download(p.name,b)});
+    },i*400)});
+  });
+  render();
+})();
+</script>
+</body>
+</html>
